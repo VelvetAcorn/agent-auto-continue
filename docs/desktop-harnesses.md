@@ -259,7 +259,7 @@ The full compatibility check opens one read-only connection and checks the repli
 
 Delivery is confirmed when a turn that started no earlier than five seconds before the send attempt contains a user message with exactly the scheduled text.
 A turn without a start time is never evidence, because it could be any earlier turn with the same text.
-Threads with originator `Codex Desktop`, and older top-level threads with no originator and source `vscode`, belong to this harness, and the Codex harness refuses them.
+Threads with originator `Codex Desktop` (the app's Codex mode) or `codex_work_desktop` (its work mode, from 26.1027), and older top-level threads with no originator and source `vscode`, belong to this harness, and the Codex harness refuses them.
 
 Ownership stays strict when an app update renames that originator: threads with an unknown originator belong to no harness.
 The harness still notices the rename, so the update does not look like an empty thread list.
@@ -315,7 +315,8 @@ Re-verified on 2026-11-29 with ChatGPT 26.1120.50957, all read-only apart from o
 - The protocol probe passed: 55 listed threads and their turns had no shape problems, and `account/rateLimits/read` answered.
 - The dry run discovered 19 ChatGPT Codex threads; `codex://threads/<id>` opened the thread, whose content area is still `app://-/index.html` titled with the thread name.
 - In that thread the message box is an `AXTextArea` described as `Work with ChatGPT`, next to `Dictate` and `Send` (disabled while empty), and the full compatibility check passed `app_path`, `deep_link`, `content_match`, `composer_label`, `send_label` and `app_server`.
-- No thread was yet created by the new bundled codex, so the originator check had no evidence; the app still starts its Codex app-server with the default originator `Codex Desktop`. Its separate work-mode runtime uses `codex_work_desktop`, which is not claimed.
+- No thread was yet created by the new bundled codex, so the originator check had no evidence; the app still starts its Codex app-server with the default originator `Codex Desktop`.
+- Its work mode starts its runtime with originator `codex_work_desktop`, and most new threads since 26.1027 carried it (source `vscode`). One of them opened through `codex://threads/<id>` with the same content area, `Work with ChatGPT` message box and `Send` button, and its turns read the same way, so those threads now belong to this harness too.
 
 Pressing send in a real app has not been exercised, because no message was sent to a real conversation.
 The owner should confirm one send per app in a throwaway conversation before relying on these harnesses.

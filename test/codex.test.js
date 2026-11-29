@@ -487,6 +487,7 @@ test('approval requests are answered only for the connection’s own thread and 
 test('only known Codex CLI originators are claimed by the Codex CLI adapter', () => {
   for (const originator of ['codex_vscode', 'zed', 'something_new']) assert.equal(ownerOfThread({ originator, source: 'appServer' }), 'other', originator);
   assert.equal(ownerOfThread({ originator: 't3code_server', source: 'appServer' }), 't3');
+  for (const originator of ['Codex Desktop', 'codex_work_desktop']) assert.equal(ownerOfThread({ originator, source: 'vscode' }), 'codex-desktop', `${originator} threads belong to the ChatGPT app (Codex and work mode)`);
   assert.equal(ownerOfThread({ originator: 'codex_cli_rs', source: 'cli' }), 'codex');
   assert.equal(ownerOfThread({ originator: 'codex_exec', source: 'exec' }), 'codex');
   assert.equal(ownerOfThread({ originator: null, source: 'cli' }), 'codex');
