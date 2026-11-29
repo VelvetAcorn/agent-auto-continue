@@ -1,7 +1,7 @@
 {
   "name": "agent-auto-continue",
   "productName": "Agent Auto-Continue",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "macOS menu-bar app that schedules a \"Continue\" message for coding agent threads at a chosen time",
   "main": "main.js",
   "author": "VelvetAcorn",
