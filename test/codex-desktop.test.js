@@ -134,7 +134,7 @@ test('a ChatGPT update that renames the send button is reported with its version
   await assert.rejects(adapter.submitTurn(turn(), { threadId: THREAD, name: 'Update live Ko-fi account' }), (error) => {
     assert.equal(error.code, 'app_version_unsupported');
     assert.equal(error.deliveryUncertain, false);
-    assert.deepEqual([error.details.app, error.details.appVersion, error.details.verifiedVersion, error.details.contactPoint], ['ChatGPT (Codex)', '27.1.0', '26.915.31945', 'send_label']);
+    assert.deepEqual([error.details.app, error.details.appVersion, error.details.verifiedVersion, error.details.contactPoint], ['ChatGPT (Codex)', '27.1.0', '26.1120.50957', 'send_label']);
     assert.match(error.message, /^ChatGPT \(Codex\) 27\.1\.0 changed how its send button is labelled/);
     return true;
   });

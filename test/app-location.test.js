@@ -54,12 +54,53 @@ test('a found app without its bundled binary is an app change, not a missing app
   const locator = createAppLocator({ profile: codexDesktop, automation: fake.automation, home: root });
   await assert.rejects(locator.requireBundledFile('codex', { what: 'bundled codex binary' }), (error) => {
     assert.equal(error.code, 'app_version_unsupported');
-    assert.deepEqual([error.details.contactPoint, error.details.appVersion, error.details.verifiedVersion], ['app_path', '27.0', '26.915.31945']);
-    assert.match(error.details.hint, /found at ~\/Applications\/ChatGPT\.app, but its bundled codex binary is not at Contents\/Resources\/codex/);
+    assert.deepEqual([error.details.contactPoint, error.details.appVersion, error.details.verifiedVersion], ['app_path', '27.0', '26.1120.50957']);
+    assert.match(error.details.hint, /found at ~\/Applications\/ChatGPT\.app, but its bundled codex binary is not at Contents\/Resources\/codex-cli\/bin\/codex, .* or Contents\/Resources\/codex inside it\./);
     assert.doesNotMatch(error.details.hint, new RegExp(root), 'The home folder is not spelled out');
     return true;
   });
   fake.state.installed = false;
   const missing = createAppLocator({ profile: { ...codexDesktop, appCandidates: [path.join(root, 'Nowhere.app')] }, automation: fake.automation, home: root });
   await assert.rejects(missing.requireBundledFile('codex'), (error) => error.code === 'harness_not_installed');
+});
+
+// The layout ChatGPT uses from 26.1027: a codex-cli package whose manifest names the entry point.
+function packaged(bundle, { entrypoint = 'bin/codex', manifest = true, launcher = true, inner = true } = {}) {
+  const dir = path.join(bundle, 'Contents', 'Resources', 'codex-cli');
+  fs.mkdirSync(path.join(dir, 'bin'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'CodexCLI.app', 'Contents', 'MacOS'), { recursive: true });
+  if (manifest) fs.writeFileSync(path.join(dir, 'codex-package.json'), JSON.stringify({ layoutVersion: 1, entrypoint }));
+  if (launcher) fs.writeFileSync(path.join(dir, 'bin', 'codex'), '');
+  if (inner) fs.writeFileSync(path.join(dir, 'CodexCLI.app', 'Contents', 'MacOS', 'codex'), '');
+  return dir;
+}
+
+test('the packaged codex of newer ChatGPT versions is found, preferring it over the old location', async (t) => {
+  const { root, app } = fixture(t);
+  const fake = createFakeDesktopAutomation({ bundleId: codexDesktop.bundleId });
+  fake.state.installedPath = app('Applications/ChatGPT.app', false);
+  const dir = packaged(fake.state.installedPath);
+  const locator = createAppLocator({ profile: codexDesktop, automation: fake.automation, home: root });
+  assert.equal(await locator.requireBundledFile('codex'), path.join(dir, 'bin', 'codex'));
+  // Both layouts present: the newer one wins.
+  fs.writeFileSync(path.join(fake.state.installedPath, 'Contents', 'Resources', 'codex'), '');
+  locator.forget();
+  assert.equal(await locator.requireBundledFile('codex'), path.join(dir, 'bin', 'codex'));
+});
+
+test('the codex package manifest is followed when the entry point moves, and ignored when unusable', async (t) => {
+  const { root, app } = fixture(t);
+  const fake = createFakeDesktopAutomation({ bundleId: codexDesktop.bundleId });
+  fake.state.installedPath = app('Applications/ChatGPT.app', false);
+  const dir = packaged(fake.state.installedPath, { entrypoint: 'CodexCLI.app/Contents/MacOS/codex', launcher: false });
+  const locator = createAppLocator({ profile: codexDesktop, automation: fake.automation, home: root });
+  assert.equal(await locator.requireBundledFile('codex'), path.join(dir, 'CodexCLI.app', 'Contents', 'MacOS', 'codex'));
+  for (const entrypoint of ['../../../../../../bin/sh', '/bin/sh', 42]) {
+    fs.writeFileSync(path.join(dir, 'codex-package.json'), JSON.stringify({ entrypoint }));
+    locator.forget();
+    assert.equal(await locator.requireBundledFile('codex'), path.join(dir, 'CodexCLI.app', 'Contents', 'MacOS', 'codex'), 'Falls back to the listed paths, never outside the app');
+  }
+  fs.writeFileSync(path.join(dir, 'codex-package.json'), '{ not json');
+  locator.forget();
+  assert.equal(await locator.requireBundledFile('codex'), path.join(dir, 'CodexCLI.app', 'Contents', 'MacOS', 'codex'));
 });
