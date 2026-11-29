@@ -171,8 +171,8 @@ test('checkCompatibility is an optional contract method with a normalised result
   assert.deepEqual([value.checked, value.unchecked, value.depth], [['app_path'], [{ contactPoint: 'deep_link', reason: 'quick' }], 'full']);
 });
 
-test('the ChatGPT app check finds the message box newer versions name "Work with Codex" in a thread', async () => {
-  const fake = createFakeDesktopAutomation({ bundleId: codexDesktop.bundleId, view: { title: 'Fix the build', composerLabel: 'Work with Codex', sendLabel: 'Dictate' } });
+for (const composerLabel of ['Work with ChatGPT', 'Work with Codex']) test(`the ChatGPT app check finds the message box newer versions name "${composerLabel}" in a thread`, async () => {
+  const fake = createFakeDesktopAutomation({ bundleId: codexDesktop.bundleId, view: { title: 'Fix the build', composerLabel, sendLabel: 'Dictate' } });
   fake.state.version = '26.1120.50957';
   const reader = { listThreads: async () => [{ id: THREAD, name: 'Fix the build', originator: 'Codex Desktop', source: 'vscode' }], recentTurns: async () => [] };
   const adapter = createCodexDesktopHarness({ createReader: () => reader, automation: fake.automation, platform: 'darwin', isLocked: async () => false, sleep: async () => {},

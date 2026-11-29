@@ -54,7 +54,7 @@ test('a found app without its bundled binary is an app change, not a missing app
   const locator = createAppLocator({ profile: codexDesktop, automation: fake.automation, home: root });
   await assert.rejects(locator.requireBundledFile('codex', { what: 'bundled codex binary' }), (error) => {
     assert.equal(error.code, 'app_version_unsupported');
-    assert.deepEqual([error.details.contactPoint, error.details.appVersion, error.details.verifiedVersion], ['app_path', '27.0', '26.915.31945']);
+    assert.deepEqual([error.details.contactPoint, error.details.appVersion, error.details.verifiedVersion], ['app_path', '27.0', '26.1120.50957']);
     assert.match(error.details.hint, /found at ~\/Applications\/ChatGPT\.app, but its bundled codex binary is not at Contents\/Resources\/codex-cli\/bin\/codex, .* or Contents\/Resources\/codex inside it\./);
     assert.doesNotMatch(error.details.hint, new RegExp(root), 'The home folder is not spelled out');
     return true;

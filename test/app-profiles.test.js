@@ -10,7 +10,7 @@ const codex = require('../lib/harnesses/codex-desktop');
 test('each desktop harness has one frozen profile with the verified app version', () => {
   assert.deepEqual(Object.keys(PROFILES), ['claude-desktop', 'codex-desktop']);
   assert.equal(claudeDesktop.verifiedVersion, '2.16120.0');
-  assert.equal(codexDesktop.verifiedVersion, '26.915.31945');
+  assert.equal(codexDesktop.verifiedVersion, '26.1120.50957');
   for (const profile of Object.values(PROFILES)) {
     assert.equal(Object.isFrozen(profile), true);
     assert.equal(Object.isFrozen(profile.controls.composer.english), true);
@@ -22,7 +22,7 @@ test('harnesses take their contact points from the profiles', () => {
   assert.equal(claude.BUNDLE_ID, claudeDesktop.bundleId);
   assert.deepEqual(claude.CONTROLS.composer.ids, ['iWKE8shLIt', 'uxkiTeN6WU']);
   assert.equal(codex.BUNDLE_ID, codexDesktop.bundleId);
-  assert.deepEqual(codex.TARGET, { composerLabels: ['Do anything', 'Work with Codex', 'Ask for follow-up changes'], sendLabels: ['Send', 'Send message'], stopLabels: ['Stop'] });
+  assert.deepEqual(codex.TARGET, { composerLabels: ['Do anything', 'Work with ChatGPT', 'Work with Codex', 'Ask for follow-up changes'], sendLabels: ['Send', 'Send message'], stopLabels: ['Stop'] });
   assert.equal(deepLinkFor(claudeDesktop, 'local_7de42224-49eb-4544-a87c-181a7de40229'), 'claude://code/continue?session=local_7de42224-49eb-4544-a87c-181a7de40229');
   assert.equal(deepLinkFor(codexDesktop, 'a/b'), 'codex://threads/a%2Fb', 'IDs are encoded into the link');
 });

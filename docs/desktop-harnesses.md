@@ -232,7 +232,7 @@ A view the link did not change, or another thread, still points at the link.
 Hints give only the length and position of the extra text, never a title.
 Threads without a name, and threads whose name any other listed thread shares, archived or not and whatever created it, are refused rather than guessed.
 The check pages through every thread, and refuses when the listing cannot be finished.
-The message box is an `AXTextArea` described by its placeholder, `Do anything` for a new task and `Work with Codex` in an existing thread from 26.1027 (`Ask for follow-up changes` before), whose value includes the placeholder text while empty.
+The message box is an `AXTextArea` described by its placeholder, `Do anything` for a new task and, in an existing thread from 26.1027, `Work with ChatGPT` in the app's work mode (seen live in 26.1120.50957) or `Work with Codex` in its Codex mode (`Ask for follow-up changes` before), whose value includes the placeholder text while empty.
 The send button is labelled `Send` or `Send message`, and a `Stop` button near the message box means a turn is running.
 The app ships no readable message catalogue, so these labels are English only.
 When they are not found in a thread whose content area reports another language (`AXLanguage`), the language is named as the reason instead of an app change.
@@ -308,6 +308,14 @@ Live evidence gathered on 2026-10-01, all read-only apart from inserting and cle
 - Desktop threads record the app's own codex builds as `cliVersion` (`0.153.4`, `0.154.0-alpha.6.2` and `0.155.0-alpha.9.2`, the newest equal to the bundled binary), while CLI and T3 Code threads record released CLI versions, and the version is fixed when a thread is created.
 - The app held eight writer locks, one on a top-level desktop thread and seven on its subagent threads.
 - The protocol probe, the originator check and an in-memory rename of the real desktop threads' originator, which was detected, found no false problem.
+
+Re-verified on 2026-11-29 with ChatGPT 26.1120.50957, all read-only apart from opening one existing thread through its deep link:
+
+- The bundled codex moved to `Contents/Resources/codex-cli` (codex-cli 0.171.0-alpha.13.2), found through `codex-package.json`; the old location is still tried for earlier versions.
+- The protocol probe passed: 55 listed threads and their turns had no shape problems, and `account/rateLimits/read` answered.
+- The dry run discovered 19 ChatGPT Codex threads; `codex://threads/<id>` opened the thread, whose content area is still `app://-/index.html` titled with the thread name.
+- In that thread the message box is an `AXTextArea` described as `Work with ChatGPT`, next to `Dictate` and `Send` (disabled while empty), and the full compatibility check passed `app_path`, `deep_link`, `content_match`, `composer_label`, `send_label` and `app_server`.
+- No thread was yet created by the new bundled codex, so the originator check had no evidence; the app still starts its Codex app-server with the default originator `Codex Desktop`. Its separate work-mode runtime uses `codex_work_desktop`, which is not claimed.
 
 Pressing send in a real app has not been exercised, because no message was sent to a real conversation.
 The owner should confirm one send per app in a throwaway conversation before relying on these harnesses.
