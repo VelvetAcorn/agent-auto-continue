@@ -135,7 +135,7 @@ test('the ChatGPT app check recognises a shown thread by name and needs its bund
   assert.equal(result.unchecked.find((item) => item.contactPoint === 'composer_label').reason, 'agent_working');
   binary = false;
   result = await adapter.checkCompatibility({ depth: 'quick' });
-  assert.deepEqual(result.problems.map((item) => [item.contactPoint, item.hint]), [['app_path', 'Contents/Resources/codex is missing inside the app.']]);
+  assert.deepEqual(result.problems.map((item) => [item.contactPoint, item.hint]), [['app_path', 'Contents/Resources/codex-cli/bin/codex, Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex or Contents/Resources/codex are all missing inside the app.']]);
   fake.state.view.title = 'ChatGPT';
   binary = true;
   result = await adapter.checkCompatibility();
@@ -169,4 +169,16 @@ test('checkCompatibility is an optional contract method with a normalised result
   assert.equal(value.ok, false, 'ok follows the problems, not the adapter');
   assert.deepEqual(value.problems, [{ contactPoint: 'unknown', message: 'm', hint: '' }]);
   assert.deepEqual([value.checked, value.unchecked, value.depth], [['app_path'], [{ contactPoint: 'deep_link', reason: 'quick' }], 'full']);
+});
+
+test('the ChatGPT app check finds the message box newer versions name "Work with Codex" in a thread', async () => {
+  const fake = createFakeDesktopAutomation({ bundleId: codexDesktop.bundleId, view: { title: 'Fix the build', composerLabel: 'Work with Codex', sendLabel: 'Dictate' } });
+  fake.state.version = '26.1120.50957';
+  const reader = { listThreads: async () => [{ id: THREAD, name: 'Fix the build', originator: 'Codex Desktop', source: 'vscode' }], recentTurns: async () => [] };
+  const adapter = createCodexDesktopHarness({ createReader: () => reader, automation: fake.automation, platform: 'darwin', isLocked: async () => false, sleep: async () => {},
+    codexPath: () => '/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex', exists: () => true });
+  const result = await adapter.checkCompatibility();
+  assert.equal(result.ok, true);
+  assert.ok(result.checked.includes('composer_label'));
+  assert.deepEqual(writes(fake), []);
 });

@@ -232,7 +232,7 @@ A view the link did not change, or another thread, still points at the link.
 Hints give only the length and position of the extra text, never a title.
 Threads without a name, and threads whose name any other listed thread shares, archived or not and whatever created it, are refused rather than guessed.
 The check pages through every thread, and refuses when the listing cannot be finished.
-The message box is an `AXTextArea` described as `Do anything`, whose value includes the placeholder text while empty.
+The message box is an `AXTextArea` described by its placeholder, `Do anything` for a new task and `Work with Codex` in an existing thread from 26.1027 (`Ask for follow-up changes` before), whose value includes the placeholder text while empty.
 The send button is labelled `Send` or `Send message`, and a `Stop` button near the message box means a turn is running.
 The app ships no readable message catalogue, so these labels are English only.
 When they are not found in a thread whose content area reports another language (`AXLanguage`), the language is named as the reason instead of an app change.
@@ -240,7 +240,9 @@ The send fails with `harness_not_configured`, `details.reason` `unsupported_lang
 The full compatibility check words its problem the same way.
 Labels that still match in another language work as usual, and in English a missing label remains an app change.
 
-Everything else uses the supported app-server protocol through `lib/harnesses/codex-reader.js`, with the codex binary bundled inside the app (`Contents/Resources/codex`, wherever the app is installed) so the protocol version matches.
+Everything else uses the supported app-server protocol through `lib/harnesses/codex-reader.js`, with the codex binary bundled inside the app, wherever the app is installed, so the protocol version matches.
+From ChatGPT 26.1027 the binary ships as a package, `Contents/Resources/codex-cli`, whose `codex-package.json` names the entry point (`bin/codex`, a launcher for `CodexCLI.app/Contents/MacOS/codex`); earlier versions put it at `Contents/Resources/codex`.
+The manifest's entry point is tried first, then `codex-cli/bin/codex`, `codex-cli/CodexCLI.app/Contents/MacOS/codex` and `Contents/Resources/codex`, and only paths inside the app are accepted.
 Reads use a private server that never loads a thread for writing.
 A reply this version cannot read, or a JSON-RPC `Method not found` or `Invalid params` error, means the app's bundled codex changed, so it fails with `app_version_unsupported` and contact point `app_server`, naming the request in the hint.
 A `Method not found` error is never mistaken for a missing thread, which would cancel the job.

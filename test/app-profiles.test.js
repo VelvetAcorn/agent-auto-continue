@@ -22,7 +22,7 @@ test('harnesses take their contact points from the profiles', () => {
   assert.equal(claude.BUNDLE_ID, claudeDesktop.bundleId);
   assert.deepEqual(claude.CONTROLS.composer.ids, ['iWKE8shLIt', 'uxkiTeN6WU']);
   assert.equal(codex.BUNDLE_ID, codexDesktop.bundleId);
-  assert.deepEqual(codex.TARGET, { composerLabels: ['Do anything', 'Ask for follow-up changes'], sendLabels: ['Send', 'Send message'], stopLabels: ['Stop'] });
+  assert.deepEqual(codex.TARGET, { composerLabels: ['Do anything', 'Work with Codex', 'Ask for follow-up changes'], sendLabels: ['Send', 'Send message'], stopLabels: ['Stop'] });
   assert.equal(deepLinkFor(claudeDesktop, 'local_7de42224-49eb-4544-a87c-181a7de40229'), 'claude://code/continue?session=local_7de42224-49eb-4544-a87c-181a7de40229');
   assert.equal(deepLinkFor(codexDesktop, 'a/b'), 'codex://threads/a%2Fb', 'IDs are encoded into the link');
 });
@@ -46,12 +46,21 @@ test('a profile with a broken contact point fails when it is loaded', () => {
     deepLink: { schemes: ['x'], template: 'x://open/{id}' }, conversationId: /^x$/, content: { by: 'title' },
     controls: { composer: { ids: [], english: ['Prompt'] }, send: { ids: [], english: ['Send'] }, stop: { ids: [], english: [] } } };
   assert.equal(defineProfile({ ...valid }).harness, 'x');
+  const single = defineProfile({ ...valid, bundledFiles: { binary: { path: 'Contents/a', required: true } } }).bundledFiles.binary;
+  assert.deepEqual([single.path, single.paths, single.contactPoint], ['Contents/a', ['Contents/a'], 'app_path']);
+  const several = defineProfile({ ...valid, bundledFiles: { binary: { paths: ['Contents/new', 'Contents/old'], required: true } } }).bundledFiles.binary;
+  assert.deepEqual([several.path, several.paths], ['Contents/new', ['Contents/new', 'Contents/old']]);
   for (const broken of [
     { ...valid, verifiedVersion: '' },
     { ...valid, deepLink: { schemes: ['x'], template: 'x://open' } },
     { ...valid, deepLink: { schemes: ['y'], template: 'x://open/{id}' } },
     { ...valid, content: { by: 'guess' } },
     { ...valid, controls: { ...valid.controls, send: { ids: [], english: [] } } },
-    { ...valid, bundledFiles: { binary: { path: '../escape', required: true } } }
+    { ...valid, bundledFiles: { binary: { path: '../escape', required: true } } },
+    { ...valid, bundledFiles: { binary: { paths: [], required: true } } },
+    { ...valid, bundledFiles: { binary: { paths: ['Contents/a', '/abs'], required: true } } },
+    { ...valid, bundledFiles: { binary: { path: 'Contents/b', paths: ['Contents/a'], required: true } } },
+    { ...valid, bundledFiles: { binary: { paths: ['Contents/a'], manifest: { path: '../m.json', entry: 'e' }, required: true } } },
+    { ...valid, bundledFiles: { binary: { paths: ['Contents/a'], manifest: { path: 'Contents/m.json' }, required: true } } }
   ]) assert.throws(() => defineProfile(broken), /App profile "x" is invalid/);
 });
